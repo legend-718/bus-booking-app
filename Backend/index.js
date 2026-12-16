@@ -9,6 +9,7 @@ const stationsRoute = require("./src/routes/stationsRoute");
 const busesRoute = require("./src/routes/busesRoute");
 const tripsRoute = require("./src/routes/tripsRoute");
 const bookingRoute = require("./src/routes/bookingRoute");
+const authRoute = require("./src/routes/authRoute");
 
 app.use(express.json());
 app.use("/api/users", usersRoute);
@@ -17,6 +18,7 @@ app.use("/api/stations", stationsRoute);
 app.use("/api/buses", busesRoute);
 app.use("/api/trips", tripsRoute);
 app.use("/api/bookings", bookingRoute);
+app.use("/api/auth", authRoute);
 
 // app.use(errorMiddleware);
 
