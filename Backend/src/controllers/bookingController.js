@@ -2,11 +2,24 @@ const bookingModel = require("../models/bookingModel");
 const AppError = require("../utils/AppError");
 
 async function getAllBooking(req, res) {
-    const bookings = await bookingModel.getAllBooking();
+    // Catch req query from validation
+    const {page, limit, offset} = req.pagination;
+    const filter = req.bookingFilters;
+
+    const bookings = await bookingModel.getAllBooking({limit, offset, filter});
+    const totalPage = Math.ceil(bookings.total / limit);
     res.status(200).json({
         success: true,
-        total: bookings.length,
-        data: bookings
+        meta: {
+            total: bookings.total,
+            totalPage,
+            currentPage: page,
+            limit,
+            hasNextPage: page < totalPage,
+            hasPrevPage: page > 1
+        },
+        result: bookings.rows.length,
+        data: bookings.rows
     });
 }
 async function createBooking(req, res) {
@@ -19,7 +32,7 @@ async function createBooking(req, res) {
     });
 }
 async function getMyBooking(req, res) {
-    const user_id = Number(req.params.userId);
+    const user_id = req.user.userId;
     const myBooking = await bookingModel.getMyBooking(user_id);
     res.status(200).json({
         success: true,

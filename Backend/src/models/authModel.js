@@ -25,14 +25,14 @@ async function login({ email, password }) {
     [email],
   );
   if (users.length === 0) {
-    throw new AppError("Invalid email or password", 401);
+    throw new AppError("Email not found", 401);
   }
   const user = users[0];
 
   // compare password
   const isPassword = await bcrypt.compare(password, user.password);
   if (!isPassword) {
-    throw new AppError("Invalid email or password", 401);
+    throw new AppError("incorrect password ", 401);
   }
 
   // generate JWT token

@@ -1,7 +1,27 @@
 const { db } = require("../config/helper");
 const AppError = require("../utils/AppError");
 
-async function getAllBooking() {
+async function getAllBooking({limit, offset, filter = {}}) {
+    const condition = [];
+    const params = [];
+
+    // 2.filter by status
+    if (filter.status !== undefined) {
+        condition.push("bk.status = ?");
+        params.push(filter.status);
+    }
+    // 3.filter by start date
+    if (filter.fromDate !== undefined) {
+        condition.push("bk.booking_date >= ?");
+        params.push(`${filter.fromDate} 00:00:00`);
+    }
+    // 4.filter by end date
+    if (filter.toDate !== undefined) {
+        condition.push("bk.booking_date < DATE_ADD(?, INTERVAL 1 DAY)");
+        params.push(`${filter.toDate} 00:00:00`);
+    }
+    const whereClause = condition.length > 0 ? `WHERE ${condition.join(" AND ")}` : "";
+
     const [rows] = await db.execute(
         `SELECT
             bk.booking_id,
@@ -17,20 +37,23 @@ async function getAllBooking() {
             bk.total_amount,
             bk.status
         FROM bookings AS bk
-        INNER JOIN users AS u
-            ON bk.user_id = u.user_id
-        INNER JOIN trips AS t
-            ON bk.trip_id = t.trip_id
-        INNER JOIN buses AS b
-            ON t.bus_id = b.bus_id
-        INNER JOIN bus_stations AS ds
-            ON t.departure_station_id = ds.station_id
-        INNER JOIN bus_stations AS ar
-            ON t.arrival_station_id = ar.station_id
-        ORDER BY bk.booking_date DESC;
-        `
+        INNER JOIN users AS u ON bk.user_id = u.user_id
+        INNER JOIN trips AS t ON bk.trip_id = t.trip_id
+        INNER JOIN buses AS b ON t.bus_id = b.bus_id
+        INNER JOIN bus_stations AS ds ON t.departure_station_id = ds.station_id
+        INNER JOIN bus_stations AS ar ON t.arrival_station_id = ar.station_id
+        ${whereClause}
+        ORDER BY bk.booking_date DESC
+        LIMIT ? OFFSET ?
+        `, [...params, limit, offset]
     );
-    return rows;
+    // Count total booking
+    const [countBooking] = await db.execute(
+        `SELECT COUNT(*) AS total FROM bookings bk ${whereClause}
+        `, params
+    );
+    const total = Number(countBooking[0].total);
+    return {rows, total};
 }
 async function createBooking({ user_id, trip_id, seats}) {
     const connection = await db.getConnection();
@@ -152,18 +175,12 @@ async function getMyBooking(user_id) {
             SEPARATOR ', '
         ) AS seats
       FROM bookings AS bk
-      INNER JOIN trips AS t
-        ON bk.trip_id = t.trip_id
-      INNER JOIN buses AS b
-        ON t.bus_id = b.bus_id
-      INNER JOIN bus_stations AS ds
-        ON t.departure_station_id = ds.station_id
-      INNER JOIN bus_stations AS ars
-        ON t.arrival_station_id = ars.station_id
-      INNER JOIN users AS u
-        ON u.user_id = bk.user_id
-      LEFT JOIN booking_seats AS bs
-        ON bk.booking_id = bs.booking_id
+      INNER JOIN trips AS t ON bk.trip_id = t.trip_id
+      INNER JOIN buses AS b ON t.bus_id = b.bus_id
+      INNER JOIN bus_stations AS ds ON t.departure_station_id = ds.station_id
+      INNER JOIN bus_stations AS ars ON t.arrival_station_id = ars.station_id
+      INNER JOIN users AS u ON u.user_id = bk.user_id
+      LEFT JOIN booking_seats AS bs ON bk.booking_id = bs.booking_id
       WHERE bk.user_id = ?
       GROUP BY 
         bk.booking_id

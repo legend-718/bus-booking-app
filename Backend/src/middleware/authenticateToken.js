@@ -24,6 +24,9 @@ function authenticateToken(req, res, next) {
     req.user = decoded;
     next();
   } catch (error) {
+    if (error instanceof jwt.TokenExpiredError) {
+      return next(new AppError("Token has expired. Please login again.", 401));
+    }
     next(error);
   }
 }
