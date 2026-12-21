@@ -55,7 +55,7 @@ async function getAllBooking({limit, offset, filter = {}}) {
     const total = Number(countBooking[0].total);
     return {rows, total};
 }
-async function createBooking({ user_id, trip_id, seats}) {
+async function createBooking(user_id, {trip_id, seats}) {
     const connection = await db.getConnection();
     try {
         // Start

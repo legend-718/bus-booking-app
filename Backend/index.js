@@ -32,7 +32,7 @@ app.use("/api/trips", tripsRoute);
 app.use("/api/bookings", bookingRoute);
 app.use("/api/auth", authRoute);
 
-app.use(errorMiddleware);
+// app.use(errorMiddleware);
 
 const port = process.env.PORT || 5000;
 app.listen(port, () => 

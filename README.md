@@ -4,8 +4,12 @@
 ![Express.js](https://img.shields.io/badge/Express.js-000000?style=for-the-badge&logo=express&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL_8.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
 ![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=JSON%20web%20tokens&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![Axios](https://img.shields.io/badge/Axios-5A29E4?style=for-the-badge&logo=axios&logoColor=white)
+![Lucide React](https://img.shields.io/badge/Lucide_React-F56565?style=for-the-badge&logo=lucide&logoColor=white)
 
-A secure, modular **RESTful API** built with **Node.js, Express.js, and MySQL 8.0** for managing bus transportation, trips, seat availability, and online ticket reservations.
+A secure, modular **full-stack Bus Booking System** featuring a **RESTful API** (**Node.js, Express.js, MySQL 8.0**) and a modern **React (JSX)** frontend styled with **Tailwind CSS**, **Axios**, and **Lucide React**.
 
 ---
 
@@ -51,7 +55,7 @@ BusBooking_MySQL/
 │   ├── controllers/   # HTTP request & response handlers
 │   ├── middleware/    # Auth, role authorization, validation & error handling
 │   ├── routes/        # API endpoint definitions
-│   ├── services/      # Business logic & database queries
+│   ├── models/        # Business logic & database queries
 │   ├── utils/         # Reusable helper functions (pagination, AppError)
 │   └── server.js      # Express app entry point
 ├── .env.example
@@ -62,73 +66,6 @@ BusBooking_MySQL/
 ---
 
 ## 🗄️ Database Schema & ERD (7 Tables)
-
-```mermaid
-erDiagram
-    USERS ||--o{ BOOKINGS : makes
-    CITIES ||--o{ BUS_STATIONS : contains
-    BUS_STATIONS ||--o{ TRIPS : departs_from
-    BUS_STATIONS ||--o{ TRIPS : arrives_at
-    BUSES ||--o{ TRIPS : operates
-    TRIPS ||--o{ BOOKINGS : has
-    BOOKINGS ||--o{ BOOKING_SEATS : reserves
-    TRIPS ||--o{ BOOKING_SEATS : tracks
-
-    USERS {
-        int user_id PK
-        string user_name
-        string phone_number
-        string email
-        string role
-        string password
-    }
-    CITIES {
-        int city_id PK
-        string city_name
-        datetime created_at
-    }
-    BUS_STATIONS {
-        int station_id PK
-        int city_id FK
-        string station_name
-        string address
-        datetime created_at
-    }
-    BUSES {
-        int bus_id PK
-        string bus_number
-        string bus_type
-        int total_seats
-        string status
-        datetime created_at
-    }
-    TRIPS {
-        int trip_id PK
-        int bus_id FK
-        int departure_station_id FK
-        int arrival_station_id FK
-        datetime departure_time
-        datetime arrival_time
-        decimal price
-        string status
-        datetime created_at
-    }
-    BOOKINGS {
-        int booking_id PK
-        int user_id FK
-        int trip_id FK
-        datetime booking_date
-        decimal total_amount
-        string status
-    }
-    BOOKING_SEATS {
-        int booking_seat_id PK
-        int booking_id FK
-        int trip_id FK
-        string seat_number
-    }
-```
-
 - **InnoDB & Integrity:** Foreign-key constraints use `ON DELETE RESTRICT` to prevent deleting referenced records.
 - **Double-Booking Protection:** `UNIQUE (trip_id, seat_number)` on `booking_seats` plus `SELECT ... FOR UPDATE` inside a MySQL transaction.
 
@@ -137,7 +74,7 @@ erDiagram
 ## 🚀 Getting Started
 
 ### 1. Prerequisites
-- **Node.js** (v18+ recommended)
+- **Node.js**
 - **MySQL 8.0**
 - **Postman** (for API testing)
 
@@ -148,24 +85,11 @@ cd BusBooking_MySQL
 npm install
 ```
 
-### 3. Environment Variables
-Create a `.env` file in the project root (based on `.env.example`):
-
-```env
-PORT=3000
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=your_mysql_password
-DB_NAME=bus_booking_db
-JWT_SECRET=your_super_secret_key
-JWT_EXPIRES_IN=1d
-```
-
-### 4. Database Setup
+### 3. Database Setup
 1. Open **MySQL Workbench** and create the database `bus_booking_db`.
 2. Import and run your SQL schema script to create all 7 tables and constraints.
 
-### 5. Run the Server
+### 4. Run the Server
 ```bash
 npm run dev
 # or

@@ -3,7 +3,7 @@ const { getAllUsers, getUsersById, createUser, updateUserById, deleteUserById } 
 const validatePagination = require("../middleware/validatePagination");
 const { validateNewUser } = require("../middleware/validateUsers");
 const { authenticateToken } = require("../middleware/authenticateToken");
-const  authorize  = require("../middleware/authorize")
+const  authorize  = require("../middleware/authorize");
 const { validateUserUpdate } = require("../middleware/validateUserUpdate");
 const {  validateId } = require("../middleware/validateId");
 const validateUserFilter = require("../middleware/validateUserFilter");

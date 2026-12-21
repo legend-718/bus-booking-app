@@ -23,8 +23,9 @@ async function getAllBooking(req, res) {
     });
 }
 async function createBooking(req, res) {
-    const { user_id, trip_id, seats } = req.body || {};
-    const booking = await bookingModel.createBooking({ user_id, trip_id, seats });
+    const user_id = req.user.userId;
+    const { trip_id, seats } = req.body || {};
+    const booking = await bookingModel.createBooking(user_id, {trip_id, seats });
     res.status(201).json({
         success: true,
         message: "Booking created successfully.",

@@ -8,8 +8,12 @@ const validatePagination = require("../middleware/validatePagination");
 const validateTripFilter = require("../middleware/validateTripFilters");
 const route = express.Router();
 
+// Public
 route.get("/", validateTripFilter, validatePagination, getAllTrips);
-route.get("/admin", authenticateToken, authorize("admin"), validateTripFilter, validatePagination, getAllTripsByAdmin);
+
+// below path use by admin only
+route.use(authenticateToken, authorize("admin"));
+route.get("/admin", validateTripFilter, validatePagination, getAllTripsByAdmin);
 route.post("/", validateCreateTrip, createTrip);
 route.put("/:id", validateId, validateUpdateTrips, updateTrip);
 route.delete("/:id", validateId, deleteTrip);

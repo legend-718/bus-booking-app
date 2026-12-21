@@ -8,7 +8,8 @@ function validateBookingId(req, res, next) {
     next();
 }
 function validateNewBooking(req, res, next) {
-    const { user_id, trip_id, seats } = req.body;
+    const user_id = req.user.userId;
+    const { trip_id, seats } = req.body;
 
     // validate user id
     if (!Number.isInteger(user_id) || user_id <= 0) {
