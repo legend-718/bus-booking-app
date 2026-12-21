@@ -157,4 +157,4 @@ Tested in **Postman** across:
 
 ## 👤 Author
 
-Your Name — GitLab / GitHub: [@Legent](https://gitlab.com/personal-group9371950/bus-booking-app/-/tree/4a93558dc0765085613a8c49fe665e664e650377/)
+LICHIN NANN — GitLab / GitHub: [@Legent](https://gitlab.com/personal-group9371950/bus-booking-app/-/tree/4a93558dc0765085613a8c49fe665e664e650377/)
